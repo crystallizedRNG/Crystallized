@@ -116,15 +116,16 @@ export const USERNAME_TAKEN = "Это имя уже занято. Выберит
  * а после — записывает изменения (всё внутри одной транзакции с блокировкой, чтобы игроки не мешали друг другу).
  */
 let currentDb: DB | null = null;
-export const runWithDb = <T>(db: DB, fn: () => T): T => {
+export const runWithDb = async <T>(db: DB, fn: () => Promise<T> | T): Promise<T> => {
   const prev = currentDb;
   currentDb = db;
   try {
-    return fn();
+    return await fn();
   } finally {
     currentDb = prev;
   }
 };
+
 
 function read(): DB {
   if (!currentDb) throw new Error("Нет контекста базы данных");
